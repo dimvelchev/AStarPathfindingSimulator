@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include "Position.h"
 enum class CellType
 {
 	Empty,
@@ -19,4 +20,6 @@ public:
 	bool setCell(int row, int col, CellType type);
 
 	CellType getCell(int row, int col) const;
+
+	std::vector<Position> getNeighbors(Position pos) const;
 };
