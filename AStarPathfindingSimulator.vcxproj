@@ -127,6 +127,7 @@
     <ClCompile Include="Grid.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AStar.h" />
     <ClInclude Include="Grid.h" />
     <ClInclude Include="Position.h" />
   </ItemGroup>

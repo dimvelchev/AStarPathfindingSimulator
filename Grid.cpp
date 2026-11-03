@@ -37,7 +37,7 @@ std::vector<Position> Grid::getNeighbors(Position pos) const
         int newRow = pos.row + dRow[i];
         int newCol = pos.col + dCol[i];
 
-        if (!isInside(newRow, newCol) == false || getCell(newRow, newCol) == CellType::Wall )
+        if (!isInside(newRow, newCol)|| getCell(newRow, newCol) == CellType::Wall )
         {
             continue;
         }
