@@ -1,7 +1,8 @@
-#include "AStar.h"
+﻿#include "AStar.h"
 #include <cmath>
 #include <algorithm>
 #include <queue>
+#include <map>
 
 struct SearchNode
 {
@@ -43,6 +44,10 @@ std::vector<Position> AStar::findPath(
 ) const
 {
 	std::priority_queue<SearchNode, std::vector<SearchNode>, CompareNodes> openSet;
+	std::map <Position, Position> cameFrom;
+	std::map<Position, double> gScore;
+
+	gScore[start] = 0.0;
 
 	SearchNode startNode;
 	startNode.position = start;
@@ -52,4 +57,28 @@ std::vector<Position> AStar::findPath(
 
 
 	openSet.push(startNode);
+	while (!openSet.empty())
+	{
+		SearchNode current = openSet.top();
+		openSet.pop();
+
+		if (current.position == goal)
+		{
+			std::vector<Position> path;
+			Position step = goal;
+
+			while (!(step == start))
+			{
+				path.push_back(step);
+				step = cameFrom.at(step);
+			}
+
+			path.push_back(start);
+			std::reverse(path.begin(), path.end());
+			return path;
+		}
+		// тук ти трябва вектора до който стигнахме разбери как работи преди да го направиш
+	}
+	return {};
 }
+
