@@ -9,18 +9,17 @@ int main()
     Grid grid(5, 5);
 
     grid.setCell(0, 1, CellType::Wall);
-    
+    grid.setCell(1, 0, CellType::Wall);
 
     Position start{ 0, 0 };
-    Position goal{ 0, 2 };
-
+    Position goal{ 1, 1 };
     AStar astar;
 
     std::vector<Position> path = astar.findPath(
         grid,
         start,
         goal,
-        HeuristicType::Euclidean
+        HeuristicType::Octile
     );
 
     if (path.empty())

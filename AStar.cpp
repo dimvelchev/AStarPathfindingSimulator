@@ -1,4 +1,5 @@
-﻿#include "AStar.h"
+﻿
+#include "AStar.h"
 #include <cmath>
 #include <algorithm>
 #include <queue>
@@ -7,116 +8,132 @@
 
 struct SearchNode
 {
-	Position position;
-	double g;
-	double h;
-	double f;
+    Position position;
+    double g;
+    double h;
+    double f;
 };
 
 struct CompareNodes
 {
-	bool operator()(const SearchNode& a, const SearchNode& b) const
-	{
-		return a.f > b.f;
-	}
+    bool operator()(const SearchNode& a, const SearchNode& b) const
+    {
+        return a.f > b.f;
+    }
 };
 
 double calculateHeuristic(Position current, Position goal, HeuristicType heuristic)
 {
-	int dRow = std::abs(current.row - goal.row);
-	int dCol = std::abs(current.col - goal.col);
+    int dRow = std::abs(current.row - goal.row);
+    int dCol = std::abs(current.col - goal.col);
 
-	switch (heuristic)
-	{
-	case HeuristicType::Manhattan:
-		return dCol + dRow;
-	case HeuristicType::Euclidean:
-		return std ::sqrt(pow(dRow, 2) + pow(dCol, 2));
-	case HeuristicType::Octile:
-		return std::max(dRow, dCol) + (sqrt(2) - 1) * std::min(dRow, dCol);
-	}
-	throw std::invalid_argument("Unknown heuristic type");
+    switch (heuristic)
+    {
+    case HeuristicType::Manhattan:
+        return dCol + dRow;
+
+    case HeuristicType::Euclidean:
+        return std::sqrt(dRow * dRow + dCol * dCol);
+
+    case HeuristicType::Octile:
+        return std::max(dRow, dCol) +
+            (std::sqrt(2.0) - 1) * std::min(dRow, dCol);
+    }
+
+    throw std::invalid_argument("Unknown heuristic type");
 }
 
 std::vector<Position> AStar::findPath(
-	const Grid& grid,
-	Position start,
-	Position goal,
-	HeuristicType heuristic
+    const Grid& grid,
+    Position start,
+    Position goal,
+    HeuristicType heuristic
 ) const
 {
-	if (!grid.isInside(start.row, start.col) ||
-		!grid.isInside(goal.row, goal.col))
-	{
-		return {};
-	}
+    bool allowDiagonal = (heuristic == HeuristicType::Octile);
 
-	if (grid.getCell(start.row, start.col) == CellType::Wall ||
-		grid.getCell(goal.row, goal.col) == CellType::Wall)
-	{
-		return {};
-	}
+    if (!grid.isInside(start.row, start.col) ||
+        !grid.isInside(goal.row, goal.col))
+    {
+        return {};
+    }
 
-	std::priority_queue<SearchNode, std::vector<SearchNode>, CompareNodes> openSet;
-	std::map <Position, Position> cameFrom;
-	std::map<Position, double> gScore;
+    if (grid.getCell(start.row, start.col) == CellType::Wall ||
+        grid.getCell(goal.row, goal.col) == CellType::Wall)
+    {
+        return {};
+    }
 
-	gScore[start] = 0.0;
+    std::priority_queue<SearchNode, std::vector<SearchNode>, CompareNodes> openSet;
+    std::map<Position, Position> cameFrom;
+    std::map<Position, double> gScore;
 
-	SearchNode startNode;
-	startNode.position = start;
-	startNode.g = 0.0;
-	startNode.h = calculateHeuristic(start, goal, heuristic);
-	startNode.f = startNode.g + startNode.h;
+    gScore[start] = 0.0;
 
+    SearchNode startNode;
+    startNode.position = start;
+    startNode.g = 0.0;
+    startNode.h = calculateHeuristic(start, goal, heuristic);
+    startNode.f = startNode.g + startNode.h;
 
-	openSet.push(startNode);
-	while (!openSet.empty())
-	{
-		SearchNode current = openSet.top();
-		openSet.pop();
+    openSet.push(startNode);
 
-		if (current.g > gScore.at(current.position))
-		{
-			continue;
-		}
+    while (!openSet.empty())
+    {
+        SearchNode current = openSet.top();
+        openSet.pop();
 
-		if (current.position == goal)
-		{
-			std::vector<Position> path;
-			Position step = goal;
+        if (current.g > gScore.at(current.position))
+        {
+            continue;
+        }
 
-			while (!(step == start))
-			{
-				path.push_back(step);
-				step = cameFrom.at(step);
-			}
+        if (current.position == goal)
+        {
+            std::vector<Position> path;
+            Position step = goal;
 
-			path.push_back(start);
-			std::reverse(path.begin(), path.end());
-			return path;
-		}
-		std::vector<Position> neighbors = grid.getNeighbors(current.position);
+            while (!(step == start))
+            {
+                path.push_back(step);
+                step = cameFrom.at(step);
+            }
 
-		for (Position neighbor : neighbors)
-		{
-			double tentativeG = current.g + 1;
+            path.push_back(start);
+            std::reverse(path.begin(), path.end());
 
-			if (gScore.find(neighbor) == gScore.end() || tentativeG < gScore.at(neighbor))
-			{
-				gScore[neighbor] = tentativeG;
-				cameFrom[neighbor] = current.position;
+            return path;
+        }
 
-				SearchNode newNode;
-				newNode.position = neighbor;
-				newNode.g = tentativeG;
-				newNode.h = calculateHeuristic(neighbor, goal, heuristic);
-				newNode.f = newNode.g + newNode.h;
+        std::vector<Position> neighbors =
+            grid.getNeighbors(current.position, allowDiagonal);
 
-				openSet.push(newNode);
-			}
-		}
-	}
-	return {};
+        for (Position neighbor : neighbors)
+        {
+            bool isDiagonal =
+                current.position.row != neighbor.row &&
+                current.position.col != neighbor.col;
+
+            double moveCost = isDiagonal ? std::sqrt(2.0) : 1.0;
+
+            double tentativeG = current.g + moveCost;
+
+            if (gScore.find(neighbor) == gScore.end() ||
+                tentativeG < gScore.at(neighbor))
+            {
+                gScore[neighbor] = tentativeG;
+                cameFrom[neighbor] = current.position;
+
+                SearchNode newNode;
+                newNode.position = neighbor;
+                newNode.g = tentativeG;
+                newNode.h = calculateHeuristic(neighbor, goal, heuristic);
+                newNode.f = newNode.g + newNode.h;
+
+                openSet.push(newNode);
+            }
+        }
+    }
+
+    return {};
 }
-

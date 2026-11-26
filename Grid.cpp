@@ -26,13 +26,26 @@ CellType Grid::getCell(int row, int col) const
     return cells[row][col];
 }
 
-std::vector<Position> Grid::getNeighbors(Position pos) const
+std::vector<Position> Grid::getNeighbors(
+    Position pos,
+    bool allowDiagonal
+) const
 {
     std::vector<Position> neighbors;
-    const int dRow[4] = { -1, 1, 0, 0 };
-    const int dCol[4] = { 0, 0, -1, 1 };
+    const int dRow[8] = { -1, 1, 0, 0, -1, -1, 1, 1 };
+    const int dCol[8] = { 0, 0, -1, 1, -1, 1, -1, 1 };
 
-    for (int i = 0; i < 4; i++)
+    int directions;
+    if (allowDiagonal == true)
+    {
+       directions = 8;
+    }
+    else
+    {
+        directions = 4;
+    }
+
+    for (int i = 0; i < directions; i++)
     {
         int newRow = pos.row + dRow[i];
         int newCol = pos.col + dCol[i];
@@ -41,10 +54,15 @@ std::vector<Position> Grid::getNeighbors(Position pos) const
         {
             continue;
         }
-        else
+        if (i >= 4)
         {
-            neighbors.push_back(Position{newRow, newCol});
+            if (getCell(pos.row + dRow[i], pos.col) == CellType::Wall || getCell(pos.row, pos.col + dCol[i]) == CellType::Wall)
+            {
+                continue;
+            }
         }
+        neighbors.push_back(Position{newRow, newCol});
+        
     }
 
     return neighbors;

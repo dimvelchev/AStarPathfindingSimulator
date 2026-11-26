@@ -21,5 +21,8 @@ public:
 
 	CellType getCell(int row, int col) const;
 
-	std::vector<Position> getNeighbors(Position pos) const;
+	std::vector<Position> getNeighbors(
+		Position pos,
+		bool allowDiagonal = false
+	) const;
 };
