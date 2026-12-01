@@ -361,3 +361,46 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Visual Studio temporary files
+.vs/
+**/.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+ipch/
+**/ipch/
+
+# Build output directories
+**/x64/
+**/Win32/
+**/Debug/
+**/Release/
+**/out/
+[Bb]uild/
+
+# Generated compiler/linker files
+*.obj
+*.pdb
+*.pch
+*.idb
+*.ilk
+*.iobj
+*.ipch
+*.ipdb
+*.tlog
+*.lastbuildstate
+*.recipe
+*.log
+*.exe
+*.dll
+*.lib
+*.exp
+
+# Temporary OS files
+Thumbs.db
+.DS_Store
+*.tmp
